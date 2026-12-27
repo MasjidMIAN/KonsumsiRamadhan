@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donasi Ramadan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2340;--soft:#5b6482;--bg:#f3f5fa;--card:#fff;--line:#d9deea;--buka:#b8431b;--buka-bg:#fdebe2;--snack:#17654f;--snack-bg:#dff2ea;--sahur:#2b4a9b;--sahur-bg:#e4ebfb;--err:#a81e2d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:110px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(100deg,#1f2a52 0 50%,#b8431b);color:#fff;padding:28px 0 24px}
+header p{margin:0;opacity:.9}
+h1{font-size:26px;line-height:1.2;font-weight:800;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:19px;font-weight:800;margin:28px 0 4px}
+.ket{color:var(--soft);margin:0 0 12px;font-size:15px}
+.demo{background:#fff4d6;color:#5c4300;padding:10px 0;font-size:14px}
+.alat{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+input,textarea{width:100%;font:inherit;color:inherit;padding:11px 12px;border:1px solid #aab2c8;border-radius:8px;background:#fff}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.hari{display:flex;gap:6px;align-items:stretch;padding:8px 0;border-bottom:1px solid var(--line)}
+.tgl{flex:0 0 72px}.grup{font-size:16px;font-weight:800;margin:22px 0 2px}
+.tgl b{font-size:20px;font-weight:800;line-height:1.1;display:block}
+.tgl span{font-size:12px;color:var(--soft)}
+.sesi{flex:1 1 0;min-width:0;border:2px solid transparent;border-radius:10px;padding:8px;text-align:left;min-height:54px;line-height:1.25}
+.sesi b{display:block;font-size:14px}.sesi span{font-size:13px}
+.Snack{background:var(--snack-bg);color:var(--snack)}.Snack[aria-pressed=true]{background:var(--snack);color:#fff}
+.Buka{background:var(--buka-bg);color:var(--buka)}.Sahur{background:var(--sahur-bg);color:var(--sahur)}
+.Buka[aria-pressed=true]{background:var(--buka);color:#fff}
+.Sahur[aria-pressed=true]{background:var(--sahur);color:#fff}
+.sesi:disabled{background:#e7e9ef;color:#626a80;cursor:not-allowed}
+.pilih{display:grid;grid-template-columns:1fr 84px auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pilih small{color:var(--soft);display:block}
+.pilih input{text-align:center}
+.tombol2{background:#fff;border:1px solid #aab2c8;border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px}
+.kotak{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.isi>div{margin-bottom:14px}
+.rek{font-weight:800;overflow-wrap:anywhere}
+.opsi{border:0;padding:0;margin:0 0 14px}.opsi legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
+.opsi label{display:flex;gap:10px;align-items:center;font-weight:400;font-size:16px;background:#fff;border:1px solid #aab2c8;border-radius:8px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.opsi input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--ink)}.opsi small{display:block;color:var(--soft);overflow-wrap:anywhere}
+.opsi label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.don{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.don span:first-child{overflow-wrap:anywhere}.don span:last-child{flex:none;color:var(--soft);font-size:14px}
+.pesan{color:var(--err);font-weight:600;margin:0 auto 8px}.pesan:empty{display:none}.bar .pesan{display:block}.bar .pesan:empty{display:none}
+.bar{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar b{display:block;font-size:18px}.bar span{font-size:13px;color:var(--soft)}
+.utama{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-weight:800;text-decoration:none;display:inline-block}
+.utama:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p id="masjid"></p><h1 id="judul">Memuat…</h1><p>Pilih tanggal, tentukan porsi, lalu kirim bukti transfer.</p></div></header>
+<div class="demo" id="demo" hidden><div class="wrap">Pratinjau dengan data contoh. Isian di sini tidak tersimpan.</div></div>
+<main class="wrap">
+  <p id="info" class="ket" role="status" style="margin-top:20px">Mengambil sisa kuota…</p>
+  <form id="form" hidden novalidate>
+    <h2>Pilih tanggal</h2>
+    <p class="ket">Snack untuk pengajian sore menjelang magrib. Nasi untuk berbuka dan sahur. Boleh pilih satu jenis atau semuanya, untuk satu atau beberapa hari.</p>
+    <div class="alat">
+      <div style="width:150px"><label for="awalPorsi">Porsi per pilihan</label><input id="awalPorsi" type="number" inputmode="numeric" min="1" value="10"></div>
+      <button type="button" class="tombol2" id="hanya" aria-pressed="false">Sembunyikan yang penuh</button>
+    </div>
+    <div id="daftar"></div>
+
+    <div id="bagianIsi" hidden>
+      <h2 id="jPilihan" tabindex="-1">Pilihan Anda</h2>
+      <p class="ket">Ubah porsinya di sini, atau tekan Borong untuk mengambil semua sisa.</p>
+      <div id="pilihan"></div>
+      <h2>Data donatur</h2>
+      <div class="isi" style="margin-top:12px">
+        <div><label for="nama">Nama lengkap</label><input id="nama" maxlength="100" autocomplete="name" aria-describedby="kNama"><small id="kNama" class="ket">Nama lengkap dan nomor WhatsApp hanya dilihat panitia, untuk konfirmasi.</small></div>
+        <fieldset class="opsi" id="opsi"><legend>Nama di daftar donatur</legend>
+          <label><input type="radio" name="tampil" value="Tampilkan"><span>Tampilkan nama<small id="cTampilkan"></small></span></label>
+          <label><input type="radio" name="tampil" value="Samarkan"><span>Samarkan dengan bintang<small id="cSamarkan"></small></span></label>
+          <label><input type="radio" name="tampil" value="Hamba Allah"><span>Sembunyikan nama<small>Tertulis: Hamba Allah</small></span></label>
+        </fieldset>
+        <div><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" placeholder="0812…" autocomplete="tel"></div>
+        <div class="kotak" id="kotakRek" hidden>Transfer ke<div class="rek" id="rek"></div><div id="nominal"></div></div>
+        <div><label for="bukti" id="lBukti">Bukti transfer</label><input id="bukti" type="file" accept="image/*,application/pdf"></div>
+        <div><label for="catatan">Catatan (boleh kosong)</label><textarea id="catatan" rows="2" maxlength="300"></textarea></div>
+      </div>
+    </div>
+  </form>
+  <section id="selesai" hidden>
+    <h2 tabindex="-1" id="jSelesai">Donasi tercatat</h2>
+    <p>Jazakumullahu khairan. Panitia akan memeriksa bukti transfer Anda.</p>
+    <div class="kotak" id="ringkas"></div>
+    <p><a class="utama" id="kabari" target="_blank" rel="noopener" hidden>Kabari panitia lewat WhatsApp</a></p>
+    <button type="button" class="tombol2" id="lagi">Donasi lagi</button>
+  </section>
+  <section id="bagianDonatur" hidden>
+    <h2>Daftar donatur</h2>
+    <p class="ket">Donasi tampil di sini setelah diperiksa panitia.</p>
+    <div id="donatur"></div>
+  </section>
+</main>
+<div class="bar" id="bar" hidden><p class="pesan wrap" id="pesan" role="alert"></p><div class="wrap"><div><b id="tPorsi"></b><span id="tRinci"></span></div><button class="utama" id="aksi" type="button">Lanjut</button></div></div>
+
+<script>
+/* Tempel URL aplikasi web Apps Script (berakhiran /exec) di antara tanda kutip.
+   Selama kosong, halaman memakai data contoh dan tidak menyimpan apa pun. */
+var API_URL = '';
+
+var SESI=['Snack','Nasi Buka','Nasi Sahur'], KELAS={'Snack':'Snack','Nasi Buka':'Buka','Nasi Sahur':'Sahur'};
+var $=function(i){return document.getElementById(i)}, D=null, P={}, sembunyi=false, idKirim=idBaru(), sibuk=false;
+var ASLI=!!API_URL;
+function idBaru(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function rp(n){return 'Rp'+Number(n).toLocaleString('id-ID')}
+function panggil(f,arg){
+  if(!ASLI)return contoh(f,arg);
+  // Tanpa header khusus, supaya diterima Apps Script dari domain lain.
+  return fetch(API_URL,f==='kirimDonasi'?{method:'POST',body:JSON.stringify(arg)}:{cache:'no-store'})
+    .then(function(r){return r.json()}).then(function(h){if(f==='ambilData'&&h.galat)throw new Error(h.pesan);return h});
+}
+function el(t,k,x){var e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e}
+function hari(t){return D.kuota.filter(function(k){return k.tanggal===t})[0]}
+function urut(){return Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return a.tanggal-b.tanggal||SESI.indexOf(a.sesi)-SESI.indexOf(b.sesi)})}
+function masehi(t){
+  if(!D.awal)return 'Ramadan';
+  var a=D.awal.split('-');
+  return new Date(+a[0],a[1]-1,+a[2]+t-1).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+}
+function muat(){
+  return panggil('ambilData').then(function(d){
+    D=d;$('judul').textContent=d.judul;$('masjid').textContent=d.masjid;$('demo').hidden=!!ASLI;gambarDonatur();
+    if(!d.dibuka){$('info').textContent='Form donasi sedang ditutup.';$('info').hidden=false;$('form').hidden=true;$('bar').hidden=true;return}
+    $('info').hidden=true;$('form').hidden=false;
+    $('lBukti').textContent='Bukti transfer'+(d.buktiWajib?'':' (boleh menyusul)');
+    $('kotakRek').hidden=!d.rekening;$('rek').textContent=d.rekening;
+    Object.keys(P).forEach(function(k){var x=P[k],h=hari(x.tanggal),s=h?h[x.sesi].sisa:0;if(!s)delete P[k];else if(x.porsi>s)x.porsi=s});
+    gambar();
+  }).catch(function(){$('info').hidden=false;$('info').textContent='Kuota gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.'});
+}
+function gambarDonatur(){
+  var a=(D.donatur||[]).slice().sort(function(x,y){return x.tanggal-y.tanggal||SESI.indexOf(x.sesi)-SESI.indexOf(y.sesi)}),w=$('donatur'),t=0;
+  w.textContent='';$('bagianDonatur').hidden=!a.length;
+  a.forEach(function(x){
+    if(x.tanggal!==t){t=x.tanggal;w.append(el('h3','grup',t+' Ramadan'))}
+    var r=el('div','don');r.append(el('span','',x.nama),el('span','',x.sesi+', '+x.porsi+' porsi'));w.append(r);
+  });
+}
+function samar(n){return n.split(/\s+/).map(function(k){return Array.from(k)[0].toUpperCase()+'***'}).join(' ')}
+function contohNama(){var n=$('nama').value.trim();$('cTampilkan').textContent='Tertulis: '+(n||'nama lengkap Anda');$('cSamarkan').textContent='Tertulis: '+samar(n||'Nama Anda')}
+$('nama').oninput=contohNama;contohNama();
+function gambar(){gambarDaftar();gambarPilihan()}
+function gambarDaftar(){
+  var w=$('daftar');w.textContent='';var ada=0,grup='';
+  D.kuota.forEach(function(k){
+    var buka=SESI.filter(function(s){return k[s].target>0});
+    if(!buka.length||sembunyi&&!buka.some(function(s){return k[s].sisa}))return;ada++;
+    if(buka.join()!==grup){grup=buka.join();w.append(el('h3','grup','Mulai '+k.tanggal+' Ramadan: '+buka.join(', ').toLowerCase()))}
+    var r=el('div','hari'),t=el('div','tgl');t.append(el('b','',k.tanggal),el('span','',masehi(k.tanggal)));r.append(t);
+    buka.forEach(function(s){
+      var q=k[s],key=k.tanggal+s,b=el('button','sesi '+KELAS[s]);b.type='button';b.disabled=!q.sisa;
+      b.setAttribute('aria-pressed',!!P[key]);
+      b.setAttribute('aria-label',s+' '+k.tanggal+' Ramadan, '+(q.sisa?'sisa '+q.sisa+' porsi':'penuh'));
+      b.append(el('b','',s),el('span','',P[key]?P[key].porsi+' porsi':q.sisa?'Sisa '+q.sisa:'Penuh'));
+      b.onclick=function(){
+        if(P[key])delete P[key];
+        else P[key]={tanggal:k.tanggal,sesi:s,porsi:Math.min(q.sisa,Math.max(1,parseInt($('awalPorsi').value,10)||1))};
+        $('pesan').textContent='';var y=window.scrollY;gambar();window.scrollTo(0,y);
+        var f=$('daftar').querySelector('[aria-label^="'+s+' '+k.tanggal+' "]');if(f)f.focus({preventScroll:true});
+      };
+      r.append(b);
+    });
+    w.append(r);
+  });
+  if(!ada)w.append(el('p','ket','Semua kuota sudah penuh. Jazakumullahu khairan.'));
+}
+function gambarPilihan(){
+  var a=urut(),w=$('pilihan');w.textContent='';$('bagianIsi').hidden=!a.length;
+  a.forEach(function(x){
+    var sisa=hari(x.tanggal)[x.sesi].sisa,r=el('div','pilih'),n=el('div','',x.sesi+' '+x.tanggal+' Ramadan');
+    n.append(el('small','','Sisa kuota '+sisa));
+    var i=el('input');i.type='number';i.inputMode='numeric';i.min=1;i.max=sisa;i.value=x.porsi;i.setAttribute('aria-label','Porsi '+x.sesi+' '+x.tanggal+' Ramadan');
+    i.oninput=function(){var v=parseInt(i.value,10);if(v>sisa){v=sisa;i.value=v}x.porsi=v>0?v:0;total()};
+    i.onchange=function(){if(!x.porsi){x.porsi=1;i.value=1}gambarDaftar();total()};
+    var b=el('button','tombol2','Borong');b.type='button';b.onclick=function(){x.porsi=sisa;gambar()};
+    r.append(n,i,b);w.append(r);
+  });
+  total();
+}
+function total(){
+  var a=urut(),p=0,u=0;a.forEach(function(x){p+=x.porsi;u+=x.porsi*D.harga[x.sesi]});
+  $('bar').hidden=!a.length;$('tPorsi').textContent=p+' porsi';
+  $('tRinci').textContent=a.length+' pilihan'+(u?', '+rp(u):'');$('nominal').textContent=u?'Jumlah: '+rp(u):'';
+}
+function diIsian(){return $('jPilihan').getBoundingClientRect().top<innerHeight*.6}
+function labelAksi(){if(!sibuk&&!$('bagianIsi').hidden)$('aksi').textContent=diIsian()?'Kirim donasi':'Lanjut'}
+addEventListener('scroll',labelAksi,{passive:true});
+$('hanya').onclick=function(){sembunyi=!sembunyi;this.setAttribute('aria-pressed',sembunyi);this.textContent=sembunyi?'Tampilkan semua':'Sembunyikan yang penuh';gambarDaftar();labelAksi()};
+$('form').onsubmit=function(e){e.preventDefault()};
+$('aksi').onclick=function(){if(!diIsian()){$('jPilihan').scrollIntoView();$('jPilihan').focus({preventScroll:true});labelAksi();return}kirim()};
+function salah(t,f){$('pesan').textContent=t;if(f==='opsi'){$('opsi').scrollIntoView({block:'center'});document.querySelector('[name=tampil]').focus();return}if(f){$(f).scrollIntoView({block:'center'});$(f).focus({preventScroll:true})}}
+function bacaFile(f){
+  return new Promise(function(ya,tidak){
+    var r=new FileReader();r.onerror=tidak;
+    r.onload=function(){
+      var u=r.result;
+      if(f.type==='application/pdf')return f.size>5e6?tidak(new Error('Ukuran PDF maksimal 5 MB.')):ya({tipe:f.type,isi:u.split(',')[1]});
+      var g=new Image();g.onerror=function(){tidak(new Error('Foto tidak terbaca. Coba pakai tangkapan layar.'))};
+      g.onload=function(){
+        var s=Math.min(1,1600/Math.max(g.width,g.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,g.width*s);c.height=Math.max(1,g.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
+        ya({tipe:'image/jpeg',isi:c.toDataURL('image/jpeg',.82).split(',')[1]});
+      };g.src=u;
+    };r.readAsDataURL(f);
+  });
+}
+function kirim(){
+  if(sibuk)return;$('pesan').textContent='';
+  var nama=$('nama').value.trim(),wa=$('wa').value.replace(/\D/g,''),f=$('bukti').files[0],a=urut();
+  if(a.some(function(x){return !x.porsi}))return salah('Ada porsi yang belum diisi.');
+  if(!nama)return salah('Nama belum diisi.','nama');
+  var tampil=document.querySelector('[name=tampil]:checked');
+  if(!tampil)return salah('Pilih dulu tampilan nama di daftar donatur.','opsi');
+  if(wa.length<9)return salah('Nomor WhatsApp belum benar.','wa');
+  if(D.buktiWajib&&!f)return salah('Bukti transfer belum dilampirkan.','bukti');
+  sibuk=true;$('aksi').disabled=true;$('aksi').textContent='Mengirim…';
+  (f?bacaFile(f):Promise.resolve(null)).then(function(b){
+    return panggil('kirimDonasi',{id:idKirim,nama:nama,tampil:tampil.value,wa:wa,catatan:$('catatan').value,bukti:b,item:a});
+  }).then(function(h){
+    if(!h.ok){return muat().then(function(){salah(h.pesan)})}
+    var baris=a.map(function(x){return x.sesi+' '+x.tanggal+' Ramadan: '+x.porsi+' porsi'}),r=$('ringkas');r.textContent='';
+    r.append(el('b','','Kode '+h.kode));baris.forEach(function(t){r.append(el('div','',t))});
+    r.append(el('b','','Total '+h.porsi+' porsi'+(h.total?', '+rp(h.total):'')));
+    $('kabari').hidden=!D.wa;
+    $('kabari').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Assalamualaikum, saya '+nama+' sudah berdonasi.\nKode: '+h.kode+'\n'+baris.join('\n')+'\nTotal: '+h.porsi+' porsi'+(h.total?' ('+rp(h.total)+')':''));
+    $('form').hidden=true;$('bar').hidden=true;$('selesai').hidden=false;scrollTo(0,0);$('jSelesai').focus();
+  }).catch(function(e){salah(e&&/PDF|Foto/.test(e.message)?e.message:'Belum terkirim. Periksa koneksi, lalu tekan kirim lagi.')})
+  .then(function(){sibuk=false;$('aksi').disabled=false;labelAksi()});
+}
+$('lagi').onclick=function(){P={};idKirim=idBaru();$('bukti').value='';$('catatan').value='';$('selesai').hidden=true;muat();scrollTo(0,0)};
+
+/* Data contoh, hanya dipakai selama API_URL kosong. */
+var C=null,HC={'Snack':10000,'Nasi Buka':20000,'Nasi Sahur':20000};
+function contoh(f,arg){
+  if(!C){C=[];for(var i=1;i<=30;i++){var n=i>20?100:0;C.push({tanggal:i,'Snack':{target:100,sisa:[100,40,0,75][i%4]},'Nasi Buka':{target:n,sisa:n&&[100,0,60][i%3]},'Nasi Sahur':{target:n,sisa:n&&[80,100,0,25,60][i%5]}})}}
+  if(f==='ambilData')return Promise.resolve({judul:'Donasi Snack & Nasi Ramadan 1448 H',masjid:'Nama masjid',dibuka:true,harga:HC,rekening:'Nomor rekening panitia',wa:'',buktiWajib:false,awal:'',donatur:[{tanggal:1,sesi:'Snack',nama:'Contoh Nama',porsi:60},{tanggal:2,sesi:'Snack',nama:'C*** N***',porsi:40},{tanggal:2,sesi:'Snack',nama:'Hamba Allah',porsi:60}],kuota:JSON.parse(JSON.stringify(C))});
+  var p=0,u=0;arg.item.forEach(function(x){u+=x.porsi*HC[x.sesi];C[x.tanggal-1][x.sesi].sisa-=x.porsi;p+=x.porsi});
+  return Promise.resolve({ok:true,kode:'CONTOH',porsi:p,total:u});
+}
+muat();
+</script>
+</body>
+</html>
