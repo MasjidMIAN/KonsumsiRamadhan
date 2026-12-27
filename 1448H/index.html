@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Donasi Ramadan</title>
+<title>Konsumsi Ramadan MIAN 1448H </title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1b2340;--soft:#5b6482;--bg:#f3f5fa;--card:#fff;--line:#d9deea;--buka:#b8431b;--buka-bg:#fdebe2;--snack:#17654f;--snack-bg:#dff2ea;--sahur:#2b4a9b;--sahur-bg:#e4ebfb;--err:#a81e2d}
@@ -268,7 +268,7 @@ function kirim(){
     r.append(el('b','','Kode '+h.kode));baris.forEach(function(t){r.append(el('div','',t))});
     r.append(el('b','','Total '+h.porsi+' porsi'+(h.total?', '+rp(h.total):'')));
     $('kabari').hidden=!D.wa;
-    $('kabari').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Assalamualaikum, saya '+nama+' sudah berdonasi.\nKode: '+h.kode+'\n'+baris.join('\n')+'\nTotal: '+h.porsi+' porsi'+(h.total?' ('+rp(h.total)+')':''));
+    $('kabari').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Assalamualaikum Pak Poppy, saya '+nama+' sudah berdonasi untuk Konsumsi Ramadhan MIAN dengan rincian berikut:\nKode: '+h.kode+'\n'+baris.join('\n')+'\nTotal: '+h.porsi+' porsi'+(h.total?' ('+rp(h.total)+')':''));
     $('form').hidden=true;$('bar').hidden=true;$('selesai').hidden=false;scrollTo(0,0);$('jSelesai').focus();
   }).catch(function(e){salah(e&&/PDF|Foto/.test(e.message)?e.message:'Belum terkirim. Periksa koneksi, lalu tekan kirim lagi.')})
   .then(function(){sibuk=false;$('aksi').disabled=false;labelAksi()});
