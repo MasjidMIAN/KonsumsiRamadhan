@@ -45,6 +45,13 @@ button{font:inherit;cursor:pointer;color:inherit}
 .opsi input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--ink)}.opsi small{display:block;color:var(--soft);overflow-wrap:anywhere}
 .opsi label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .don{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.don span:first-child{overflow-wrap:anywhere}.don span:last-child{flex:none;color:var(--soft);font-size:14px}
+.tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex}.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;padding:13px 6px 10px;font-weight:600;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:800}
+h2,.pilih{scroll-margin-top:64px}.lihat .bar{display:none}
+.kartu h3{margin:0;font-size:19px;font-weight:800}.kartu h3 span{font-size:14px;font-weight:400;color:var(--soft);margin-left:8px}
+.jenis{margin-top:12px}.jenis .kep{display:flex;justify-content:space-between;gap:12px;border-radius:8px;padding:7px 10px;font-size:15px}.jenis .kep b{font-weight:800}
+.jenis .don{padding:7px 10px}.jenis .don:last-child{border-bottom:0}.tunggu{color:var(--soft);font-size:14px}
 .pesan{color:var(--err);font-weight:600;margin:0 auto 8px}.pesan:empty{display:none}.bar .pesan{display:block}.bar .pesan:empty{display:none}
 .bar{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -56,7 +63,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 <body>
 <header><div class="wrap"><p id="masjid"></p><h1 id="judul">Memuat…</h1><p>Pilih tanggal, tentukan porsi, lalu kirim bukti transfer.</p></div></header>
 <div class="demo" id="demo" hidden><div class="wrap">Pratinjau dengan data contoh. Isian di sini tidak tersimpan.</div></div>
+<div class="tabs"><div class="wrap" role="tablist" aria-label="Halaman donasi">
+  <button type="button" role="tab" id="tab1" aria-controls="tabIsi" aria-selected="true">Isi donasi</button>
+  <button type="button" role="tab" id="tab2" aria-controls="tabDonatur" aria-selected="false" tabindex="-1">Daftar donatur</button>
+</div></div>
 <main class="wrap">
+<div id="tabIsi" role="tabpanel" aria-labelledby="tab1">
   <p id="info" class="ket" role="status" style="margin-top:20px">Mengambil sisa kuota…</p>
   <form id="form" hidden novalidate>
     <h2>Pilih tanggal</h2>
@@ -93,11 +105,12 @@ button{font:inherit;cursor:pointer;color:inherit}
     <p><a class="utama" id="kabari" target="_blank" rel="noopener" hidden>Kabari panitia lewat WhatsApp</a></p>
     <button type="button" class="tombol2" id="lagi">Donasi lagi</button>
   </section>
-  <section id="bagianDonatur" hidden>
-    <h2>Daftar donatur</h2>
-    <p class="ket">Donasi tampil di sini setelah diperiksa panitia.</p>
-    <div id="donatur"></div>
-  </section>
+</div>
+<div id="tabDonatur" role="tabpanel" aria-labelledby="tab2" hidden>
+  <h2>Tanggal yang sudah terisi</h2>
+  <p class="ket" id="ringkasDonatur" role="status">Memuat daftar donatur…</p>
+  <div id="donatur"></div>
+</div>
 </main>
 <div class="bar" id="bar" hidden><p class="pesan wrap" id="pesan" role="alert"></p><div class="wrap"><div><b id="tPorsi"></b><span id="tRinci"></span></div><button class="utama" id="aksi" type="button">Lanjut</button></div></div>
 
@@ -129,21 +142,41 @@ function muat(){
   return panggil('ambilData').then(function(d){
     D=d;$('judul').textContent=d.judul;$('masjid').textContent=d.masjid;$('demo').hidden=!!ASLI;gambarDonatur();
     if(!d.dibuka){$('info').textContent='Form donasi sedang ditutup.';$('info').hidden=false;$('form').hidden=true;$('bar').hidden=true;return}
-    $('info').hidden=true;$('form').hidden=false;
+    $('info').hidden=true;$('form').hidden=!$('selesai').hidden;
     $('lBukti').textContent='Bukti transfer'+(d.buktiWajib?'':' (boleh menyusul)');
     $('kotakRek').hidden=!d.rekening;$('rek').textContent=d.rekening;
     Object.keys(P).forEach(function(k){var x=P[k],h=hari(x.tanggal),s=h?h[x.sesi].sisa:0;if(!s)delete P[k];else if(x.porsi>s)x.porsi=s});
     gambar();
-  }).catch(function(){$('info').hidden=false;$('info').textContent='Kuota gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.'});
+  }).catch(function(){$('info').hidden=false;$('info').textContent='Kuota gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.';if(!D)$('ringkasDonatur').textContent='Daftar gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.'});
 }
 function gambarDonatur(){
-  var a=(D.donatur||[]).slice().sort(function(x,y){return x.tanggal-y.tanggal||SESI.indexOf(x.sesi)-SESI.indexOf(y.sesi)}),w=$('donatur'),t=0;
-  w.textContent='';$('bagianDonatur').hidden=!a.length;
-  a.forEach(function(x){
-    if(x.tanggal!==t){t=x.tanggal;w.append(el('h3','grup',t+' Ramadan'))}
-    var r=el('div','don');r.append(el('span','',x.nama),el('span','',x.sesi+', '+x.porsi+' porsi'));w.append(r);
+  var w=$('donatur'),isi=0,penuh=0;w.textContent='';
+  D.kuota.forEach(function(k){
+    var c=el('section','kotak kartu'),ada=false,sisa=0,h=el('h3','',k.tanggal+' Ramadan');
+    if(D.awal)h.append(el('span','',masehi(k.tanggal)));c.append(h);
+    SESI.forEach(function(s){
+      var q=k[s],a=(D.donatur||[]).filter(function(x){return x.tanggal===k.tanggal&&x.sesi===s}),n=0;
+      a.forEach(function(x){n+=x.porsi});
+      var terisi=Math.max(q.target-q.sisa,n);sisa+=q.sisa;
+      if(!terisi)return;ada=true;
+      var j=el('div','jenis'),kp=el('div','kep '+KELAS[s]);
+      kp.append(el('b','',s),el('span','',terisi+(q.target?' dari '+q.target:'')+' porsi'+(q.sisa?'':', penuh')));j.append(kp);
+      a.forEach(function(x){var r=el('div','don');r.append(el('span','',x.nama),el('span','',x.porsi+' porsi'));j.append(r)});
+      if(terisi>n){var t=el('div','don tunggu');t.append(el('span','','Menunggu diperiksa panitia'),el('span','',(terisi-n)+' porsi'));j.append(t)}
+      c.append(j);
+    });
+    if(ada){isi++;if(!sisa)penuh++;w.append(c)}
   });
+  $('ringkasDonatur').textContent=isi?isi+' tanggal sudah terisi, '+penuh+' di antaranya penuh. Nama muncul setelah transfer diperiksa panitia.':'Belum ada donasi yang masuk.';
 }
+function bukaTab(d,segar){
+  $('tabIsi').hidden=d;$('tabDonatur').hidden=!d;document.body.classList.toggle('lihat',d);
+  [['tab1',!d],['tab2',d]].forEach(function(x){$(x[0]).setAttribute('aria-selected',x[1]);$(x[0]).tabIndex=x[1]?0:-1});
+  try{history.replaceState(null,'',d?'#donatur':location.pathname+location.search)}catch(e){}
+  if(segar){scrollTo(0,0);if(!sibuk)muat()}
+}
+$('tab1').onclick=function(){bukaTab(false,true)};$('tab2').onclick=function(){bukaTab(true,true)};
+document.querySelector('[role=tablist]').onkeydown=function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){var d=$('tabIsi').hidden;bukaTab(!d,true);$(d?'tab1':'tab2').focus()}};
 function samar(n){return n.split(/\s+/).map(function(k){return Array.from(k)[0].toUpperCase()+'***'}).join(' ')}
 function hamba(n){
   if(/^hamba\s+all[ao]h/i.test(n))return 'Hamba Allah';
@@ -192,7 +225,7 @@ function gambarPilihan(){
 }
 function total(){
   var a=urut(),p=0,u=0;a.forEach(function(x){p+=x.porsi;u+=x.porsi*D.harga[x.sesi]});
-  $('bar').hidden=!a.length;$('tPorsi').textContent=p+' porsi';
+  $('bar').hidden=!a.length||!$('selesai').hidden;$('tPorsi').textContent=p+' porsi';
   $('tRinci').textContent=a.length+' pilihan'+(u?', '+rp(u):'');$('nominal').textContent=u?'Jumlah: '+rp(u):'';
 }
 function diIsian(){return $('jPilihan').getBoundingClientRect().top<innerHeight*.6}
@@ -250,6 +283,7 @@ function contoh(f,arg){
   var p=0,u=0;arg.item.forEach(function(x){u+=x.porsi*HC[x.sesi];C[x.tanggal-1][x.sesi].sisa-=x.porsi;p+=x.porsi});
   return Promise.resolve({ok:true,kode:'CONTOH',porsi:p,total:u});
 }
+if(location.hash==='#donatur')bukaTab(true);
 muat();
 </script>
 </body>
