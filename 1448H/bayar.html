@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukti Transfer Konsumsi Ramadan MIAN 1448H</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2340;--soft:#5b6482;--bg:#f3f5fa;--line:#d9deea;--err:#a81e2d;--ok:#17654f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:40px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(100deg,#1f2a52 0 50%,#b8431b);color:#fff;padding:28px 0 24px}header p{margin:0;opacity:.9}
+h1{font-size:26px;line-height:1.2;font-weight:800;margin:4px 0 8px;text-wrap:balance}h2{font-size:19px;font-weight:800;margin:26px 0 4px}
+.ket{color:var(--soft);font-size:15px;margin:4px 0 12px}
+label{display:block;font-weight:600;font-size:15px;margin:18px 0 4px}
+input{width:100%;font:inherit;color:inherit;padding:11px 12px;border:1px solid #aab2c8;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:800;cursor:pointer;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:13px 20px;margin-top:14px}
+button.dua{background:#fff;color:var(--ink);border:1px solid #aab2c8}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.kotak{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.baris{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.kecil{font-size:14px;color:var(--soft)}.rek{font-weight:800;overflow-wrap:anywhere}.total{font-weight:800;margin-top:8px}
+.keadaan{font-weight:600;margin-top:4px}.pesan{color:var(--err);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p id="masjid"></p><h1>Kirim bukti transfer</h1><p>Untuk donasi yang sudah dipesan dan baru dibayar.</p></div></header>
+<main class="wrap">
+  <form id="fKode" novalidate>
+    <label for="kode">Kode pesanan</label>
+    <input id="kode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Contoh: R1A2B3C" aria-describedby="kKode">
+    <p class="ket" id="kKode">Kodenya muncul setelah Anda memesan. Jika satu transfer untuk beberapa pesanan, tulis semua kodenya, pisahkan dengan koma. Lupa kode? Tanyakan ke panitia.</p>
+    <button id="bCek">Cek pesanan</button>
+  </form>
+  <section id="hasil" hidden>
+    <h2 id="jHasil" tabindex="-1">Pesanan Anda</h2>
+    <div id="daftar"></div>
+    <form id="fBayar" novalidate>
+      <div class="kotak"><span>Transfer ke</span><div class="rek" id="rek"></div><div id="total" class="total"></div></div>
+      <label for="bukti">Bukti transfer</label><input id="bukti" type="file" accept="image/*,application/pdf">
+      <button id="bKirim">Kirim bukti</button>
+    </form>
+  </section>
+  <section id="selesai" hidden>
+    <h2 id="jSelesai" tabindex="-1">Bukti transfer terkirim</h2>
+    <p>Jazakumullahu khairan. Tanda di daftar donatur berubah menjadi "Sudah terbayar" setelah panitia memeriksanya.</p>
+    <p><a href="./#donatur">Lihat daftar donatur</a></p>
+  </section>
+  <p class="pesan" id="pesan" role="alert"></p>
+  <p class="ket"><a href="./">Kembali ke form donasi</a></p>
+</main>
+<script>
+/* Harus sama dengan API_URL di index.html. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwoCC-qGmdyJbFP8D2KMi2fpe_loOugr1TSsGS0LrMlluLEC8y7_LJKQaQ3D2mjGvrg/exec';
+
+var $=function(i){return document.getElementById(i)},siap=[],idKirim='',sibuk=false;
+function el(t,k,x){var e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e}
+function rp(n){return 'Rp'+Number(n).toLocaleString('id-ID')}
+function api(d){return fetch(API_URL,{method:'POST',body:JSON.stringify(d)}).then(function(r){return r.json()}).catch(function(){return {ok:false,pesan:'Tidak tersambung. Periksa koneksi, lalu coba lagi.'}})}
+fetch(API_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){$('masjid').textContent=d.masjid||'';$('rek').textContent=d.rekening||'Tanyakan nomor rekening ke panitia'}).catch(function(){$('rek').textContent='Tanyakan nomor rekening ke panitia'});
+function cek(){
+  var k=$('kode').value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);$('pesan').textContent='';$('hasil').hidden=true;
+  if(!k.length){$('pesan').textContent='Kode pesanan belum diisi.';$('kode').focus();return}
+  $('bCek').disabled=true;$('bCek').textContent='Mencari…';
+  api({aksi:'tagihan',kode:k}).then(function(h){
+    $('bCek').disabled=false;$('bCek').textContent='Cek pesanan';
+    if(!h.ok){$('pesan').textContent=h.pesan;return}
+    var w=$('daftar'),t=0;w.textContent='';siap=[];
+    h.pesanan.forEach(function(p){
+      var c=el('div','kotak');c.append(el('b','','Kode '+p.kode));if(p.nama)c.append(el('div','kecil',p.nama));
+      p.item.forEach(function(i){var b=el('div','baris');b.append(el('span','',i.sesi+' '+i.tanggal+' Ramadan'),el('span','',i.porsi+' porsi'));c.append(b)});
+      if(p.keadaan)c.append(el('div','keadaan',p.keadaan));else{siap.push(p.kode);t+=p.total;if(p.total)c.append(el('div','total',rp(p.total)))}
+      w.append(c);
+    });
+    $('fBayar').hidden=!siap.length;$('total').textContent=t?'Jumlah: '+rp(t):'';
+    idKirim=Date.now().toString(36)+Math.random().toString(36).slice(2);
+    $('hasil').hidden=false;$('jHasil').focus();
+  });
+}
+$('fKode').onsubmit=function(e){e.preventDefault();cek()};
+function bacaFile(f){
+  return new Promise(function(ya,tidak){
+    var r=new FileReader();r.onerror=tidak;
+    r.onload=function(){
+      var u=r.result;
+      if(f.type==='application/pdf')return f.size>5e6?tidak(new Error('Ukuran PDF maksimal 5 MB.')):ya({tipe:f.type,isi:u.split(',')[1]});
+      var g=new Image();g.onerror=function(){tidak(new Error('Foto tidak terbaca. Coba pakai tangkapan layar.'))};
+      g.onload=function(){
+        var s=Math.min(1,1600/Math.max(g.width,g.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,g.width*s);c.height=Math.max(1,g.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
+        ya({tipe:'image/jpeg',isi:c.toDataURL('image/jpeg',.82).split(',')[1]});
+      };g.src=u;
+    };r.readAsDataURL(f);
+  });
+}
+$('fBayar').onsubmit=function(e){
+  e.preventDefault();if(sibuk)return;$('pesan').textContent='';
+  var f=$('bukti').files[0];if(!f){$('pesan').textContent='Bukti transfer belum dilampirkan.';$('bukti').focus();return}
+  sibuk=true;$('bKirim').disabled=true;$('bKirim').textContent='Mengirim…';
+  bacaFile(f).then(function(b){return api({aksi:'bayar',id:idKirim,kode:siap,bukti:b})}).then(function(h){
+    if(!h.ok){$('pesan').textContent=h.pesan;return}
+    $('fKode').hidden=true;$('hasil').hidden=true;$('selesai').hidden=false;$('jSelesai').focus();
+  }).catch(function(e){$('pesan').textContent=e&&e.message||'File tidak terbaca. Coba pakai tangkapan layar.'})
+  .then(function(){sibuk=false;$('bKirim').disabled=false;$('bKirim').textContent='Kirim bukti'});
+};
+var awal=new URLSearchParams(location.search).get('kode');if(awal){$('kode').value=awal;cek()}
+</script>
+</body>
+</html>

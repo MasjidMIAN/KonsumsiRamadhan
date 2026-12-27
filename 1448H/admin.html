@@ -80,12 +80,12 @@ function gambar(){
 }
 function kartu(x){
   var k=el('section','kartu'),u=el('ul'),p=0,n=0,t=el('div','aksi');
-  k.append(el('h2','',x.nama||'Tanpa nama'),el('div','kecil',x.waktu+(x.waktu?', ':'')+'kode '+x.kode),el('div','kecil','Di daftar donatur: '+x.publik),el('span','cap'+(x.cara==='Bayar Nanti'?' n':x.cara==='Makanan Langsung'?' m':''),CARA[x.cara]));
+  k.append(el('h2','',x.nama||'Tanpa nama'),el('div','kecil',x.waktu+(x.waktu?', ':'')+'kode '+x.kode),el('div','kecil','Di daftar donatur: '+x.publik),el('span','cap'+(x.cara==='Bayar Nanti'&&!x.bukti?' n':x.cara==='Makanan Langsung'?' m':''),CARA[x.cara]+(x.cara==='Bayar Nanti'&&x.status==='Menunggu'?(x.bukti?', bukti sudah masuk':', belum dibayar'):'')));
   x.item.forEach(function(i){p+=i.porsi;n+=i.nominal;var l=el('li');l.append(el('span','',i.sesi+' '+i.tanggal+' Ramadan'),el('span','',i.porsi+' porsi'));u.append(l)});
   k.append(u,el('div','total','Total '+p+' porsi'+(n?', '+rp(n):'')));
   if(x.catatan)k.append(el('div','kecil','Catatan: '+x.catatan));
   if(x.bukti){var b=el('button','','Lihat bukti');b.onclick=function(){bukti(x,b)};t.append(b)}else if(x.cara==='Transfer')k.append(el('div','kecil bahaya','Belum ada bukti transfer'));
-  if(x.wa){var h=el('a','t',x.cara==='Bayar Nanti'&&x.status==='Menunggu'?'Tagih lewat WhatsApp':'WhatsApp');h.target='_blank';h.rel='noopener';h.href='https://wa.me/'+x.wa+'?text='+encodeURIComponent(pesanWa(x,p,n));t.append(h)}
+  if(x.wa){var h=el('a','t',x.cara==='Bayar Nanti'&&x.status==='Menunggu'&&!x.bukti?'Tagih lewat WhatsApp':'WhatsApp');h.target='_blank';h.rel='noopener';h.href='https://wa.me/'+x.wa+'?text='+encodeURIComponent(pesanWa(x,p,n));t.append(h)}
   if(x.status==='Menunggu'){t.append(tombol(x,'Diterima',x.cara==='Makanan Langsung'?'Makanan diterima':'Sudah terbayar','utama'),tombol(x,'Batal','Batalkan','bahaya'))}
   if(x.status==='Diterima'){t.append(tombol(x,'Menunggu','Kembalikan ke Menunggu',''),tombol(x,'Batal','Batalkan','bahaya'))}
   if(x.status==='Batal')t.append(tombol(x,'Menunggu','Kembalikan ke Menunggu',''));
@@ -93,7 +93,7 @@ function kartu(x){
 }
 function pesanWa(x,p,n){
   var s='Assalamualaikum '+x.nama+', kami panitia Konsumsi Ramadhan MIAN.\nKode: '+x.kode+'\n'+x.item.map(function(i){return i.sesi+' '+i.tanggal+' Ramadan: '+i.porsi+' porsi'}).join('\n')+'\nTotal: '+p+' porsi'+(n?' ('+rp(n)+')':'');
-  if(x.status==='Menunggu'&&x.cara==='Bayar Nanti')s+='\n\nPembayaran bisa ditransfer'+(rekening?' ke '+rekening:'')+'. Mohon kirim bukti transfernya di sini. Jazakumullahu khairan.';
+  if(x.status==='Menunggu'&&x.cara==='Bayar Nanti'&&!x.bukti)s+='\n\nPembayaran bisa ditransfer'+(rekening?' ke '+rekening:'')+'. Setelah transfer, mohon kirim buktinya lewat tautan ini: '+new URL('bayar.html?kode='+x.kode,location.href.split('#')[0].split('?')[0]).href+'\nJazakumullahu khairan.';
   return s;
 }
 function tombol(x,ke,teks,kelas){

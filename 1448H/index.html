@@ -73,6 +73,7 @@ h2,.pilih{scroll-margin-top:64px}.lihat .bar{display:none}
 <div id="tabIsi" role="tabpanel" aria-labelledby="tab1">
   <p id="info" class="ket" role="status" style="margin-top:20px">Mengambil sisa kuota…</p>
   <form id="form" hidden novalidate>
+    <p class="ket" style="margin:18px 0 -10px">Sudah pesan dan baru transfer? <a href="bayar.html">Kirim bukti transfer</a></p>
     <h2>Pilih tanggal</h2>
     <p class="ket">Snack untuk pengajian sore menjelang magrib. Nasi untuk berbuka dan sahur. Boleh pilih satu jenis atau semuanya, untuk satu atau beberapa hari.</p>
     <div class="alat">
@@ -110,6 +111,7 @@ h2,.pilih{scroll-margin-top:64px}.lihat .bar{display:none}
     <p id="tSelesai"></p>
     <div class="kotak" id="ringkas"></div>
     <p><a class="utama" id="kabari" target="_blank" rel="noopener" hidden>Kabari panitia lewat WhatsApp</a></p>
+    <p id="pBayar" class="ket" hidden>Setelah transfer, kirim buktinya lewat <a id="lBayar" href="bayar.html">form bukti transfer</a>. Simpan kode pesanan Anda.</p>
     <button type="button" class="tombol2" id="lagi">Donasi lagi</button>
   </section>
 </div>
@@ -204,7 +206,7 @@ document.querySelectorAll('[name=cara]').forEach(function(i){i.onchange=function
 /* Tanda status di daftar donatur. */
 function tanda(x){
   if(!x.status||x.status==='Diterima')return ['\u2713 '+(x.cara==='Makanan Langsung'?'Makanan sudah diterima':'Sudah terbayar'),true];
-  return [x.cara==='Bayar Nanti'?'Dipesan, belum dibayar':x.cara==='Makanan Langsung'?'Makanan akan diantar langsung':'Transfer sedang diperiksa',false];
+  return [x.cara==='Bayar Nanti'&&!x.bukti?'Dipesan, belum dibayar':x.cara==='Makanan Langsung'?'Makanan akan diantar langsung':'Transfer sedang diperiksa',false];
 }
 function samar(n){return n.split(/\s+/).map(function(k){return Array.from(k)[0].toUpperCase()+'***'}).join(' ')}
 function hamba(n){
@@ -299,8 +301,10 @@ function kirim(){
     r.append(el('b','','Total '+h.porsi+' porsi'+(h.total?', '+rp(h.total):'')));
     $('jSelesai').textContent=c==='Transfer'?'Donasi tercatat':'Pesanan tercatat';
     $('tSelesai').textContent='Jazakumullahu khairan. '+(c==='Transfer'?'Panitia akan memeriksa transfer Anda.':c==='Bayar Nanti'?'Tanggalnya sudah dipesankan. Panitia akan menghubungi Anda untuk pembayarannya.':'Panitia akan menghubungi Anda untuk waktu pengantarannya.');
+    var tautan=new URL('bayar.html?kode='+h.kode,location.href.split('#')[0].split('?')[0]).href;
+    $('pBayar').hidden=c!=='Bayar Nanti';$('lBayar').href=tautan;
     $('kabari').hidden=!D.wa;
-    $('kabari').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Assalamualaikum Pak Poppy, saya '+nama+(c==='Transfer'?' sudah berdonasi':c==='Bayar Nanti'?' memesan donasi (bayar nanti)':' akan mengantar makanan langsung')+' untuk Konsumsi Ramadhan MIAN dengan rincian berikut:\nKode: '+h.kode+'\n'+baris.join('\n')+'\nTotal: '+h.porsi+' porsi'+(h.total?' ('+rp(h.total)+')':''));
+    $('kabari').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Assalamualaikum Pak Poppy, saya '+nama+(c==='Transfer'?' sudah berdonasi':c==='Bayar Nanti'?' memesan donasi (bayar nanti)':' akan mengantar makanan langsung')+' untuk Konsumsi Ramadhan MIAN dengan rincian berikut:\nKode: '+h.kode+'\n'+baris.join('\n')+'\nTotal: '+h.porsi+' porsi'+(h.total?' ('+rp(h.total)+')':'')+(c==='Bayar Nanti'?'\n\nBukti transfer akan saya kirim lewat: '+tautan:''));
     $('form').hidden=true;$('bar').hidden=true;$('selesai').hidden=false;scrollTo(0,0);$('jSelesai').focus();
   }).catch(function(e){salah(e&&/PDF|Foto/.test(e.message)?e.message:'Belum terkirim. Periksa koneksi, lalu tekan kirim lagi.')})
   .then(function(){sibuk=false;$('aksi').disabled=false;labelAksi()});
