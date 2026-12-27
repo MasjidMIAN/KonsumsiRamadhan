@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer;color:inherit}
         <fieldset class="opsi" id="opsi"><legend>Nama di daftar donatur</legend>
           <label><input type="radio" name="tampil" value="Tampilkan"><span>Tampilkan nama<small id="cTampilkan"></small></span></label>
           <label><input type="radio" name="tampil" value="Samarkan"><span>Samarkan dengan bintang<small id="cSamarkan"></small></span></label>
-          <label><input type="radio" name="tampil" value="Hamba Allah"><span>Sembunyikan nama<small>Tertulis: Hamba Allah</small></span></label>
+          <label><input type="radio" name="tampil" value="Hamba Allah"><span>Sembunyikan nama<small id="cHamba"></small></span></label>
         </fieldset>
         <div><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" placeholder="0812…" autocomplete="tel"></div>
         <div class="kotak" id="kotakRek" hidden>Transfer ke<div class="rek" id="rek"></div><div id="nominal"></div></div>
@@ -145,7 +145,12 @@ function gambarDonatur(){
   });
 }
 function samar(n){return n.split(/\s+/).map(function(k){return Array.from(k)[0].toUpperCase()+'***'}).join(' ')}
-function contohNama(){var n=$('nama').value.trim();$('cTampilkan').textContent='Tertulis: '+(n||'nama lengkap Anda');$('cSamarkan').textContent='Tertulis: '+samar(n||'Nama Anda')}
+function hamba(n){
+  if(/^hamba\s+all[ao]h/i.test(n))return 'Hamba Allah';
+  var i=n.split(/\s+/).map(function(k){return (Array.from(k.replace(/[^\p{L}]/gu,''))[0]||'').toUpperCase()}).join('');
+  return 'Hamba Allah'+(i?' ('+i+')':'');
+}
+function contohNama(){var n=$('nama').value.trim();$('cTampilkan').textContent='Tertulis: '+(n||'nama lengkap Anda');$('cSamarkan').textContent='Tertulis: '+samar(n||'Nama Anda');$('cHamba').textContent='Tertulis: '+(n?hamba(n):'Hamba Allah (inisial Anda)')}
 $('nama').oninput=contohNama;contohNama();
 function gambar(){gambarDaftar();gambarPilihan()}
 function gambarDaftar(){
@@ -241,7 +246,7 @@ $('lagi').onclick=function(){P={};idKirim=idBaru();$('bukti').value='';$('catata
 var C=null,HC={'Snack':10000,'Nasi Buka':20000,'Nasi Sahur':20000};
 function contoh(f,arg){
   if(!C){C=[];for(var i=1;i<=30;i++){var n=i>20?100:0;C.push({tanggal:i,'Snack':{target:100,sisa:[100,40,0,75][i%4]},'Nasi Buka':{target:n,sisa:n&&[100,0,60][i%3]},'Nasi Sahur':{target:n,sisa:n&&[80,100,0,25,60][i%5]}})}}
-  if(f==='ambilData')return Promise.resolve({judul:'Donasi Snack & Nasi Ramadan 1448 H',masjid:'Nama masjid',dibuka:true,harga:HC,rekening:'Nomor rekening panitia',wa:'',buktiWajib:false,awal:'',donatur:[{tanggal:1,sesi:'Snack',nama:'Contoh Nama',porsi:60},{tanggal:2,sesi:'Snack',nama:'C*** N***',porsi:40},{tanggal:2,sesi:'Snack',nama:'Hamba Allah',porsi:60}],kuota:JSON.parse(JSON.stringify(C))});
+  if(f==='ambilData')return Promise.resolve({judul:'Donasi Snack & Nasi Ramadan 1448 H',masjid:'Nama masjid',dibuka:true,harga:HC,rekening:'Nomor rekening panitia',wa:'',buktiWajib:false,awal:'',donatur:[{tanggal:1,sesi:'Snack',nama:'Contoh Nama',porsi:60},{tanggal:2,sesi:'Snack',nama:'C*** N***',porsi:40},{tanggal:2,sesi:'Snack',nama:'Hamba Allah (CN)',porsi:60}],kuota:JSON.parse(JSON.stringify(C))});
   var p=0,u=0;arg.item.forEach(function(x){u+=x.porsi*HC[x.sesi];C[x.tanggal-1][x.sesi].sisa-=x.porsi;p+=x.porsi});
   return Promise.resolve({ok:true,kode:'CONTOH',porsi:p,total:u});
 }
