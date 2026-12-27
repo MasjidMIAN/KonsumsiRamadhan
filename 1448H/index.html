@@ -187,7 +187,7 @@ function gambarDonatur(){
     });
     if(ada){isi++;if(!sisa)penuh++;w.append(c)}
   });
-  $('ringkasDonatur').textContent=isi?isi+' tanggal sudah terisi, '+penuh+' di antaranya penuh.':saring?'Belum ada donasi '+saring.toLowerCase()+'.':'Belum ada donasi yang masuk.';
+  $('ringkasDonatur').textContent=isi?isi+' tanggal sudah terisi'+(!penuh?(isi>1?'. Semuanya masih':' dan masih')+' bisa ditambah.':penuh===isi?(isi>1?' dan semuanya':' dan')+' sudah penuh.':', '+penuh+' di antaranya sudah penuh.'):saring?'Belum ada donasi '+saring.toLowerCase()+'.':'Belum ada donasi yang masuk.';
 }
 function bukaTab(d,segar){
   $('tabIsi').hidden=d;$('tabDonatur').hidden=!d;document.body.classList.toggle('lihat',d);
