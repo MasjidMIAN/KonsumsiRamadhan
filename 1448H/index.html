@@ -51,7 +51,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 h2,.pilih{scroll-margin-top:64px}.lihat .bar{display:none}
 .kartu h3{margin:0;font-size:19px;font-weight:800}.kartu h3 span{font-size:14px;font-weight:400;color:var(--soft);margin-left:8px}
 .jenis{margin-top:12px}.jenis .kep{display:flex;justify-content:space-between;gap:12px;border-radius:8px;padding:7px 10px;font-size:15px}.jenis .kep b{font-weight:800}
-.jenis .don{padding:7px 10px}.jenis .don:last-child{border-bottom:0}.don small{display:block;font-size:13px;color:var(--soft)}.don small.lunas{color:var(--snack);font-weight:600}.tunggu{color:var(--soft);font-size:14px}
+.jenis .don{padding:7px 10px}.jenis .don:last-child{border-bottom:0}.don small{display:block;font-size:13px;color:var(--soft)}.don small.lunas{color:var(--snack);font-weight:600}.saring{display:flex;gap:6px;margin:0 0 10px}.saring button{flex:1;background:#fff;border:1px solid #aab2c8;border-radius:8px;padding:9px 4px;font-weight:600;font-size:15px}
+.saring button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.don .no{flex:none;width:22px;color:var(--soft);font-size:14px;text-align:right}.don .nm{flex:1;min-width:0;overflow-wrap:anywhere}.tunggu{color:var(--soft);font-size:14px}
 .pesan{color:var(--err);font-weight:600;margin:0 auto 8px}.pesan:empty{display:none}.bar .pesan{display:block}.bar .pesan:empty{display:none}
 .bar{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -114,6 +116,8 @@ h2,.pilih{scroll-margin-top:64px}.lihat .bar{display:none}
 <div id="tabDonatur" role="tabpanel" aria-labelledby="tab2" hidden>
   <h2>Tanggal yang sudah terisi</h2>
   <p class="ket" id="ringkasDonatur" role="status">Memuat daftar donatur…</p>
+  <div class="saring" id="saring" role="group" aria-label="Pilih jenis donasi"></div>
+  <p class="ket">💰 uang, 🍗 makanan langsung, ✓ sudah terbayar atau diterima.</p>
   <div id="donatur"></div>
 </div>
 </main>
@@ -154,25 +158,34 @@ function muat(){
     gambar();
   }).catch(function(){$('info').hidden=false;$('info').textContent='Kuota gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.';if(!D)$('ringkasDonatur').textContent='Daftar gagal dimuat. Periksa koneksi, lalu buka ulang halaman ini.'});
 }
+var saring='';
+function gambarSaring(){
+  var w=$('saring');w.textContent='';
+  [['','Semua'],['Snack','Snack'],['Nasi Buka','Buka'],['Nasi Sahur','Sahur']].forEach(function(x){
+    var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',saring===x[0]);
+    b.onclick=function(){saring=x[0];gambarDonatur();$('saring').querySelector('[aria-pressed=true]').focus({preventScroll:true})};w.append(b);
+  });
+}
 function gambarDonatur(){
+  gambarSaring();
   var w=$('donatur'),isi=0,penuh=0;w.textContent='';
   D.kuota.forEach(function(k){
     var c=el('section','kotak kartu'),ada=false,sisa=0,h=el('h3','',k.tanggal+' Ramadan');
     if(D.awal)h.append(el('span','',masehi(k.tanggal)));c.append(h);
-    SESI.forEach(function(s){
+    SESI.filter(function(s){return !saring||s===saring}).forEach(function(s){
       var q=k[s],a=(D.donatur||[]).filter(function(x){return x.tanggal===k.tanggal&&x.sesi===s}),n=0;
       a.forEach(function(x){n+=x.porsi});
       var terisi=Math.max(q.target-q.sisa,n);sisa+=q.sisa;
       if(!terisi)return;ada=true;
       var j=el('div','jenis'),kp=el('div','kep '+KELAS[s]);
       kp.append(el('b','',s),el('span','',terisi+(q.target?' dari '+q.target:'')+' porsi'+(q.sisa?'':', penuh')));j.append(kp);
-      a.forEach(function(x){var r=el('div','don'),t=tanda(x),n1=el('span','',x.nama);n1.append(el('small',t[1]?'lunas':'',t[0]));r.append(n1,el('span','',x.porsi+' porsi'));j.append(r)});
+      a.forEach(function(x,no){var r=el('div','don'),t=tanda(x),n1=el('span','nm',x.nama+' '),ik=el('span','',x.cara==='Makanan Langsung'?'🍗':'💰');ik.setAttribute('role','img');ik.setAttribute('aria-label',x.cara==='Makanan Langsung'?'makanan':'uang');n1.append(ik);n1.append(el('small',t[1]?'lunas':'',t[0]));r.append(el('span','no',no+1),n1,el('span','',x.porsi+' porsi'));j.append(r)});
       if(terisi>n){var t=el('div','don tunggu');t.append(el('span','','Menunggu diperiksa panitia'),el('span','',(terisi-n)+' porsi'));j.append(t)}
       c.append(j);
     });
     if(ada){isi++;if(!sisa)penuh++;w.append(c)}
   });
-  $('ringkasDonatur').textContent=isi?isi+' tanggal sudah terisi, '+penuh+' di antaranya penuh. Tanda \u2713 berarti sudah terbayar atau makanannya sudah diterima.':'Belum ada donasi yang masuk.';
+  $('ringkasDonatur').textContent=isi?isi+' tanggal sudah terisi, '+penuh+' di antaranya penuh.':saring?'Belum ada donasi '+saring.toLowerCase()+'.':'Belum ada donasi yang masuk.';
 }
 function bukaTab(d,segar){
   $('tabIsi').hidden=d;$('tabDonatur').hidden=!d;document.body.classList.toggle('lihat',d);
