@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panitia Donasi Ramadan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2340;--soft:#5b6482;--bg:#f3f5fa;--line:#d9deea;--err:#a81e2d;--ok:#17654f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:90px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:#1f2a52;color:#fff;padding:16px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;font-weight:800;margin:0}
+button,a.t{font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink);background:#fff;border:1px solid #aab2c8;border-radius:8px;padding:10px 14px;text-decoration:none;display:inline-block}
+button:disabled{opacity:.55}:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.utama{background:var(--ok);border-color:var(--ok);color:#fff}.bahaya{color:var(--err)}.bahaya.yakin{background:var(--err);border-color:var(--err);color:#fff}
+label{display:block;font-weight:600;font-size:15px;margin:24px 0 4px}
+input,select{width:100%;font:inherit;padding:11px 12px;border:1px solid #aab2c8;border-radius:8px;background:#fff;color:inherit}
+#login button{margin-top:12px}
+.tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}.tabs .wrap{display:flex}
+.tabs button{flex:1;background:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:13px 4px 10px;color:var(--soft)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:800}
+.ket{color:var(--soft);font-size:15px;margin:12px 0}
+.kartu{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.kartu h2{font-size:18px;font-weight:800;margin:0;overflow-wrap:anywhere}.kecil{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.kartu ul{list-style:none;margin:10px 0;padding:0}.kartu li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.cap{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:3px 9px;margin-top:8px;background:#e4ebfb;color:#2b4a9b}.cap.n{background:#fff0c9;color:#6b4b00}.cap.m{background:#dff2ea;color:#17654f}
+.total{font-weight:800}.aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pesan{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:14px 0 calc(14px + env(safe-area-inset-bottom));font-weight:600}#pesan:empty{display:none}
+dialog{border:0;border-radius:12px;padding:12px;max-width:min(640px,94vw);max-height:92vh}dialog::backdrop{background:rgba(10,14,30,.7)}
+dialog img{display:block;max-width:100%;max-height:74vh;margin:0 auto 12px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Panitia Donasi Ramadan</h1><button id="keluar" hidden>Keluar</button></div></header>
+<main class="wrap" id="login" hidden>
+  <form id="fLogin"><label for="pin">PIN panitia</label><input id="pin" type="password" autocomplete="current-password"><button class="utama" id="bMasuk">Masuk</button></form>
+</main>
+<div id="isi" hidden>
+  <div class="tabs"><div class="wrap" id="filter"></div></div>
+  <main class="wrap">
+    <label for="cari" style="margin-top:16px">Cari nama, nomor WhatsApp, atau kode</label><input id="cari" type="search">
+    <label for="fCara" style="margin-top:12px">Cara donasi</label><select id="fCara"><option value="">Semua</option><option value="Transfer">Transfer</option><option value="Bayar Nanti">Pesan dulu, bayar nanti</option><option value="Makanan Langsung">Antar makanan langsung</option></select>
+    <p class="ket" id="ringkas" role="status"></p><div id="daftar"></div>
+    <button id="muat">Muat ulang</button>
+  </main>
+</div>
+<div id="pesan" role="status"></div>
+<dialog id="dlg" aria-label="Bukti transfer"><div id="dIsi"></div><button id="tutup">Tutup</button></dialog>
+<script>
+/* Harus sama dengan API_URL di index.html. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwoCC-qGmdyJbFP8D2KMi2fpe_loOugr1TSsGS0LrMlluLEC8y7_LJKQaQ3D2mjGvrg/exec';
+
+var $=function(i){return document.getElementById(i)},STATUS=['Menunggu','Diterima','Batal'],CARA={'Transfer':'Transfer','Bayar Nanti':'Pesan dulu, bayar nanti','Makanan Langsung':'Antar makanan langsung'},rekening='',aktif='Menunggu',data=[],token=baca(),jeda;
+function baca(){try{return localStorage.getItem('panitia1448')||''}catch(e){return ''}}
+function simpan(t){token=t;try{t?localStorage.setItem('panitia1448',t):localStorage.removeItem('panitia1448')}catch(e){}}
+function el(t,k,x){var e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e}
+function rp(n){return 'Rp'+Number(n).toLocaleString('id-ID')}
+function pesan(t){$('pesan').textContent='';if(t){var w=el('div','wrap',t);$('pesan').append(w)}clearTimeout(jeda);jeda=setTimeout(function(){$('pesan').textContent=''},5000)}
+function api(d){
+  d.token=token;
+  return fetch(API_URL,{method:'POST',body:JSON.stringify(d)}).then(function(r){return r.json()})
+    .catch(function(){return {ok:false,pesan:'Tidak tersambung. Periksa koneksi, lalu coba lagi.'}})
+    .then(function(h){if(h.keluar){simpan('');layar()}if(!h.ok)pesan(h.pesan);return h});
+}
+function layar(){var m=!!token;$('login').hidden=m;$('isi').hidden=!m;$('keluar').hidden=!m;if(!m){data=[];$('daftar').textContent='';$('pin').value='';$('pin').focus()}}
+function muat(){
+  $('muat').disabled=true;if(!data.length)$('ringkas').textContent='Memuat donasi…';
+  return api({aksi:'daftar'}).then(function(h){$('muat').disabled=false;if(h.ok){data=h.donasi;rekening=h.rekening;gambar()}else if(!data.length)$('ringkas').textContent='Daftar belum termuat.'});
+}
+function gambar(){
+  var f=$('filter');f.textContent='';
+  STATUS.forEach(function(s){var b=el('button','',s+' ('+data.filter(function(x){return x.status===s}).length+')');b.setAttribute('aria-pressed',s===aktif);b.onclick=function(){aktif=s;gambar();scrollTo(0,0)};f.append(b)});
+  var c=$('cari').value.trim().toLowerCase(),angka=c.replace(/\D/g,'').replace(/^0/,''),w=$('daftar'),porsi=0;w.textContent='';
+  var a=data.filter(function(x){return x.status===aktif&&(!$('fCara').value||x.cara===$('fCara').value)&&(!c||(x.nama+' '+x.kode).toLowerCase().indexOf(c)>=0||angka.length>3&&x.wa.indexOf(angka)>=0)});
+  a.forEach(function(x){x.item.forEach(function(i){porsi+=i.porsi});w.append(kartu(x))});
+  $('ringkas').textContent=a.length?a.length+' donasi, '+porsi+' porsi':c||$('fCara').value?'Tidak ada yang cocok.':aktif==='Menunggu'?'Tidak ada donasi yang menunggu diperiksa.':'Belum ada donasi di sini.';
+}
+function kartu(x){
+  var k=el('section','kartu'),u=el('ul'),p=0,n=0,t=el('div','aksi');
+  k.append(el('h2','',x.nama||'Tanpa nama'),el('div','kecil',x.waktu+(x.waktu?', ':'')+'kode '+x.kode),el('div','kecil','Di daftar donatur: '+x.publik),el('span','cap'+(x.cara==='Bayar Nanti'?' n':x.cara==='Makanan Langsung'?' m':''),CARA[x.cara]));
+  x.item.forEach(function(i){p+=i.porsi;n+=i.nominal;var l=el('li');l.append(el('span','',i.sesi+' '+i.tanggal+' Ramadan'),el('span','',i.porsi+' porsi'));u.append(l)});
+  k.append(u,el('div','total','Total '+p+' porsi'+(n?', '+rp(n):'')));
+  if(x.catatan)k.append(el('div','kecil','Catatan: '+x.catatan));
+  if(x.bukti){var b=el('button','','Lihat bukti');b.onclick=function(){bukti(x,b)};t.append(b)}else if(x.cara==='Transfer')k.append(el('div','kecil bahaya','Belum ada bukti transfer'));
+  if(x.wa){var h=el('a','t',x.cara==='Bayar Nanti'&&x.status==='Menunggu'?'Tagih lewat WhatsApp':'WhatsApp');h.target='_blank';h.rel='noopener';h.href='https://wa.me/'+x.wa+'?text='+encodeURIComponent(pesanWa(x,p,n));t.append(h)}
+  if(x.status==='Menunggu'){t.append(tombol(x,'Diterima',x.cara==='Makanan Langsung'?'Makanan diterima':'Sudah terbayar','utama'),tombol(x,'Batal','Batalkan','bahaya'))}
+  if(x.status==='Diterima'){t.append(tombol(x,'Menunggu','Kembalikan ke Menunggu',''),tombol(x,'Batal','Batalkan','bahaya'))}
+  if(x.status==='Batal')t.append(tombol(x,'Menunggu','Kembalikan ke Menunggu',''));
+  k.append(t);return k;
+}
+function pesanWa(x,p,n){
+  var s='Assalamualaikum '+x.nama+', kami panitia Konsumsi Ramadhan MIAN.\nKode: '+x.kode+'\n'+x.item.map(function(i){return i.sesi+' '+i.tanggal+' Ramadan: '+i.porsi+' porsi'}).join('\n')+'\nTotal: '+p+' porsi'+(n?' ('+rp(n)+')':'');
+  if(x.status==='Menunggu'&&x.cara==='Bayar Nanti')s+='\n\nPembayaran bisa ditransfer'+(rekening?' ke '+rekening:'')+'. Mohon kirim bukti transfernya di sini. Jazakumullahu khairan.';
+  return s;
+}
+function tombol(x,ke,teks,kelas){
+  var b=el('button',kelas,teks);
+  b.onclick=function(){
+    if(ke==='Batal'&&!b.classList.contains('yakin')){b.classList.add('yakin');b.textContent='Yakin batalkan?';setTimeout(function(){b.classList.remove('yakin');b.textContent=teks},4000);return}
+    var s=b.parentNode.querySelectorAll('button');s.forEach(function(q){q.disabled=true});
+    api({aksi:'status',kode:x.kode,dari:x.status,ke:ke}).then(function(h){
+      s.forEach(function(q){q.disabled=false});if(!token)return;
+      if(h.ok)pesan('Donasi '+x.nama+' sekarang '+(ke==='Diterima'?(x.cara==='Makanan Langsung'?'sudah diterima':'sudah terbayar'):ke)+'.');
+      muat();
+    });
+  };return b;
+}
+function bukti(x,b){
+  b.disabled=true;b.textContent='Memuat…';
+  api({aksi:'bukti',kode:x.kode}).then(function(h){
+    b.disabled=false;b.textContent='Lihat bukti';if(!h.ok)return;
+    var w=$('dIsi');w.textContent='';
+    if(h.tipe==='application/pdf'){
+      var s=atob(h.isi),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+      var a=el('a','t','Buka PDF bukti transfer');a.target='_blank';a.href=URL.createObjectURL(new Blob([u],{type:h.tipe}));var p=el('p');p.append(a);w.append(p);
+    }else{var g=el('img');g.alt='Bukti transfer '+x.nama;g.src='data:'+h.tipe+';base64,'+h.isi;w.append(g)}
+    $('dlg').showModal();
+  });
+}
+$('tutup').onclick=function(){$('dlg').close()};
+$('cari').oninput=gambar;$('fCara').onchange=gambar;$('muat').onclick=muat;$('keluar').onclick=function(){simpan('');layar()};
+$('fLogin').onsubmit=function(e){
+  e.preventDefault();$('bMasuk').disabled=true;
+  api({aksi:'masuk',pin:$('pin').value}).then(function(h){$('bMasuk').disabled=false;if(h.ok){simpan(h.token);pesan('');layar();muat()}});
+};
+layar();if(token)muat();
+</script>
+</body>
+</html>
